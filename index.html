@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy New Year 2027 · จดหมายพิเศษถึงคุณ</title>
+
+  <!-- Open Graph Meta Tags สำหรับแชร์ลิงก์ -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ก่อนเปิดจดหมาย... รักผมมั้ย?" />
+  <meta property="og:description" content="ตอบคำถามสั้น ๆ แล้วเปิดซองอ่านโปสการ์ดปีใหม่ 2027 พร้อมพลุคืนข้ามปี" />
+  <meta property="og:image" content="photo.jpg" />
+
+  <!-- Google Fonts: Noto Serif Thai, Noto Sans Thai, Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+Thai:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & RESET
+       ===================================================================== */
+    :root {
+      --sky-top: #090d1a;
+      --sky-mid: #141b33;
+      --sky-bot: #1f2440;
+
+      --gold: #e6c27a;
+      --gold-soft: rgba(230, 194, 122, 0.28);
+      --gold-glow: rgba(230, 194, 122, 0.16);
+      --rose: #e69aa8;
+      --cream: #fbf6ec;
+      --cream-soft: #d7dbe8;
+      --muted: #98a2bd;
+
+      --paper-bg: #fcf8ef;
+      --paper-line: #dfd3bd;
+      --ink: #23202a;
+      --ink-soft: #5c5463;
+      --ink-muted: #8a8192;
+      --wax-color: #8c2d38;
+
+      --shadow-deep: 0 30px 70px rgba(4, 7, 18, 0.65), 0 10px 26px rgba(4, 7, 18, 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Noto Sans Thai', sans-serif;
+      color: var(--cream);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-bot) 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+
+    /* =====================================================================
+       2. FULL-VIEWPORT FIREWORKS CANVAS & CITY SKYLINE
+       ===================================================================== */
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .skyline-silhouette {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: clamp(72px, 14vh, 140px);
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .skyline-silhouette svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Top-right floating controls */
+    .utility-bar {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .util-btn {
+      border: 1px solid var(--gold-soft);
+      background: rgba(14, 20, 39, 0.72);
+      color: var(--cream);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.8rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      touch-action: manipulation;
+    }
+    .util-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+      background: rgba(24, 32, 60, 0.85);
+    }
+    .util-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .util-btn.is-hidden {
+      display: none;
+    }
+
+    /* =====================================================================
+       3. STAGE CONTAINER & TRANSITIONS
+       ===================================================================== */
+    .app-stage {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .app-stage > * {
+      pointer-events: auto;
+    }
+
+    .screen {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .screen.is-active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .screen.is-leaving {
+      display: flex;
+      opacity: 0;
+      transform: translateY(-12px) scale(0.96);
+      pointer-events: none;
+    }
+
+    .screen-hint {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* =====================================================================
+       4. QUESTION PANEL & CONSTRAINED RUNAWAY "ไม่รัก" ARENA
+       ===================================================================== */
+    .question-card {
+      position: relative;
+      width: calc(100% - 32px);
+      max-width: 440px;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: clamp(24px, 5vw, 34px) clamp(18px, 4.5vw, 28px) clamp(20px, 4vw, 26px);
+      background: linear-gradient(165deg, rgba(19, 26, 51, 0.82) 0%, rgba(12, 17, 35, 0.88) 100%);
+      border: 1px solid var(--gold-soft);
+      box-shadow:
+        var(--shadow-deep),
+        0 0 42px var(--gold-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      text-align: center;
+    }
+
+    .question-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(230, 194, 122, 0.08);
+      color: var(--gold);
+      font-family: 'Cormorant Garamond', 'Noto Serif Thai', serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+
+    .question-title {
+      font-family: 'Noto Serif Thai', 'Cormorant Garamond', serif;
+      font-size: clamp(1.45rem, 5.2vw, 1.88rem);
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--cream);
+      margin-bottom: 8px;
+      text-wrap: balance;
+    }
+
+    .question-hint {
+      min-height: 24px;
+      font-size: 0.92rem;
+      color: var(--cream-soft);
+      line-height: 1.5;
+      margin-bottom: 18px;
+      transition: color 0.25s ease;
+    }
+    .question-hint.is-playful {
+      color: var(--gold);
+    }
+    .question-hint.is-success {
+      color: var(--rose);
+      font-weight: 500;
+    }
+
+    /* Dedicated playground box strictly bounding the "ไม่รัก" button */
+    .choice-arena {
+      position: relative;
+      width: 100%;
+      height: 156px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px dashed rgba(230, 194, 122, 0.22);
+      background: rgba(9, 13, 26, 0.34);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    @media (max-width: 479px) {
+      .choice-arena {
+        height: 164px;
+      }
+    }
+
+    .btn-choice {
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .btn-yes {
+      position: relative;
+      z-index: 2;
+      border: none;
+      background: linear-gradient(135deg, #f2d38c 0%, #d9a054 100%);
+      color: #1c1824;
+      box-shadow: 0 10px 26px rgba(230, 194, 122, 0.3);
+      transform-origin: center center;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+    .btn-yes:hover {
+      box-shadow: 0 14px 32px rgba(230, 194, 122, 0.45);
+    }
+
+    .no-btn-placeholder {
+      display: none;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+    .no-btn-placeholder.is-active {
+      display: block;
+    }
+
+    .btn-no {
+      position: relative;
+      z-index: 3;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e9edf8;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .btn-no.is-dodging {
+      position: absolute;
+      margin: 0;
+      transition: left 0.2s cubic-bezier(0.22, 1, 0.36, 1), top 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =====================================================================
+       5. 3D WAX-SEALED ENVELOPE
+       ===================================================================== */
+    .envelope-label-top {
+      font-family: 'Cormorant Garamond', 'Noto Serif Thai', serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 3 / 2;
+      perspective: 1400px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: #efe6d5;
+      box-shadow: var(--shadow-deep);
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: #efe6d5;
+      border: 1px solid rgba(196, 164, 102, 0.48);
+    }
+
+    /* Card peeking inside envelope */
+    .env-letter-preview {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 82%;
+      border-radius: 6px;
+      background: var(--paper-bg);
+      border: 1px solid var(--paper-line);
+      box-shadow: 0 6px 18px rgba(30, 24, 16, 0.14);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+    }
+    .env-preview-title {
+      font-family: 'Cormorant Garamond', 'Noto Serif Thai', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .env-preview-date {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    .env-side-flaps {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .env-side-flaps::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #e6dac4;
+      clip-path: polygon(0 0, 51% 52%, 0 100%);
+    }
+    .env-side-flaps::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #e3d6be;
+      clip-path: polygon(100% 0, 49% 52%, 100% 100%);
+    }
+
+    .env-bottom-flap {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: #ddd0b7;
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+      border-bottom: 1px solid rgba(196, 164, 102, 0.45);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .env-gold-trim {
+      position: absolute;
+      inset: 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(186, 146, 78, 0.35);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .env-front-text {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 16px;
+      z-index: 4;
+      text-align: center;
+      padding: 0 20px;
+      pointer-events: none;
+    }
+    .env-to-text {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: clamp(0.95rem, 2.8vw, 1.08rem);
+      font-weight: 600;
+      color: #2f2820;
+    }
+    .env-from-text {
+      font-size: 0.78rem;
+      color: #6b5d4d;
+      margin-top: 2px;
+    }
+
+    .env-top-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      background: linear-gradient(180deg, #ede2cd 0%, #dfd1b8 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.72s cubic-bezier(0.38, 0, 0.22, 1), z-index 0.05s linear 0.26s;
+      z-index: 5;
+      filter: drop-shadow(0 6px 12px rgba(24, 18, 12, 0.16));
+    }
+
+    .wax-seal-btn {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 232, 198, 0.35);
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.28), transparent 44%),
+        radial-gradient(circle at 70% 76%, rgba(0, 0, 0, 0.32), transparent 52%),
+        var(--wax-color);
+      color: #fff6e9;
+      font-family: 'Noto Serif Thai', serif;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      box-shadow:
+        0 12px 26px rgba(18, 10, 12, 0.42),
+        inset 0 2px 6px rgba(255, 255, 255, 0.22),
+        inset 0 -3px 7px rgba(0, 0, 0, 0.26);
+      transition: transform 0.24s ease, opacity 0.32s ease;
+      touch-action: manipulation;
+    }
+    .wax-seal-btn::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 232, 198, 0.42);
+      pointer-events: none;
+    }
+    .wax-seal-btn::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--wax-color);
+      opacity: 0;
+      animation: waxPulse 2.6s ease-out infinite;
+      pointer-events: none;
+    }
+    @keyframes waxPulse {
+      0% { transform: scale(0.92); opacity: 0.55; }
+      75% { transform: scale(1.26); opacity: 0; }
+      100% { transform: scale(1.26); opacity: 0; }
+    }
+    .wax-symbol {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+    .wax-sub {
+      font-size: 0.58rem;
+      letter-spacing: 0.03em;
+      opacity: 0.94;
+    }
+    .wax-seal-btn:hover { transform: translate(-50%, -50%) scale(1.06); }
+    .wax-seal-btn:active { transform: translate(-50%, -50%) scale(0.95); }
+
+    .envelope-wrap.is-opening .env-top-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .envelope-wrap.is-opening .wax-seal-btn {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.72);
+      pointer-events: none;
+    }
+    .envelope-wrap.is-opening .env-letter-preview {
+      transform: translateY(-76%);
+    }
+
+    /* =====================================================================
+       6. INTERACTIVE 3D FLIP POSTCARD
+       ===================================================================== */
+    .postcard-perspective {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      perspective: 1800px;
+    }
+
+    .postcard {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      aspect-ratio: 4 / 3;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      border-radius: 10px;
+    }
+    .postcard.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(rgba(130, 108, 76, 0.045) 1px, transparent 0),
+        radial-gradient(rgba(130, 108, 76, 0.03) 1px, transparent 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      border: 1px solid var(--paper-line);
+      border-radius: 10px;
+      box-shadow: var(--shadow-deep);
+      overflow: hidden;
+    }
+
+    /* Front side: photo */
+    .card-front {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+    .card-front.has-border {
+      padding: 14px 14px 52px 14px;
+    }
+    .photo-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #0d1329;
+    }
+    .card-front:not(.has-border) .photo-box {
+      border-radius: 9px;
+    }
+    .photo-box img,
+    .photo-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .front-caption-bar {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .card-front:not(.has-border) .front-caption-bar {
+      display: none;
+    }
+    .front-caption {
+      font-family: 'Cormorant Garamond', 'Noto Serif Thai', serif;
+      font-size: clamp(1.02rem, 2.5vw, 1.24rem);
+      font-weight: 600;
+      font-style: italic;
+      color: var(--ink);
+    }
+    .front-year {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+    }
+
+    /* Back side: split postcard layout */
+    .card-back {
+      transform: rotateY(180deg);
+      padding: clamp(16px, 3.6%, 28px);
+      display: flex;
+      color: var(--ink);
+    }
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px dashed var(--paper-line);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .postcard-grid {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.4fr 1px 0.86fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-divider {
+      background: var(--paper-line);
+      width: 1px;
+      height: 100%;
+    }
+
+    .col-letter {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 4px 2px;
+    }
+    .letter-date {
+      font-family: 'Cormorant Garamond', 'Noto Sans Thai', serif;
+      font-size: 0.84rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .letter-greeting {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: clamp(1.02rem, 2.3vw, 1.18rem);
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .letter-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--paper-line) transparent;
+    }
+    .letter-scroll::-webkit-scrollbar { width: 4px; }
+    .letter-scroll::-webkit-scrollbar-thumb { background: var(--paper-line); border-radius: 99px; }
+
+    .letter-lines p {
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: clamp(0.84rem, 1.85vw, 0.94rem);
+      font-weight: 400;
+      line-height: 1.78;
+      color: var(--ink);
+    }
+    .letter-lines p + p {
+      margin-top: 9px;
+    }
+
+    .letter-signoff-mobile {
+      display: none;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--paper-line);
+      text-align: right;
+    }
+
+    .col-postal {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .postal-stamps {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .postmark-svg {
+      width: 68px;
+      height: 68px;
+      color: #8f4742;
+      opacity: 0.8;
+      transform: rotate(-8deg);
+      flex-shrink: 0;
+    }
+
+    .postage-stamp {
+      padding: 4px;
+      background: var(--paper-bg);
+      border: 1px dashed var(--paper-line);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      transform: rotate(3deg);
+      flex-shrink: 0;
+    }
+    .postage-stamp-inner {
+      width: 50px;
+      height: 60px;
+      border: 1px solid var(--paper-line);
+      background: #141c38;
+      color: #f3d286;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .postage-stamp-inner svg {
+      width: 28px;
+      height: 28px;
+    }
+    .stamp-code {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.56rem;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+    }
+
+    .address-block {
+      margin: auto 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .addr-row {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--paper-line);
+      padding-bottom: 4px;
+    }
+    .addr-row strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .signature-desktop {
+      text-align: right;
+    }
+    .sig-closing {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+    .sig-sender {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Postcard action bar */
+    .action-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      border: 1px solid var(--gold-soft);
+      background: rgba(14, 20, 39, 0.76);
+      color: var(--cream);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      touch-action: manipulation;
+    }
+    .action-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+    }
+    .action-btn.is-primary {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Mobile postcard layout */
+    @media (max-width: 600px) {
+      .postcard {
+        aspect-ratio: 4 / 3.55;
+      }
+      .card-front.has-border {
+        padding: 10px 10px 44px 10px;
+      }
+      .card-back {
+        padding: 14px;
+      }
+      .postcard-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1px 1fr;
+        gap: 10px;
+      }
+      .grid-divider {
+        width: 100%;
+        height: 1px;
+      }
+      .col-postal {
+        order: 1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .grid-divider { order: 2; }
+      .col-letter { order: 3; }
+      .address-block {
+        margin: 0;
+        gap: 4px;
+      }
+      .signature-desktop { display: none; }
+      .letter-signoff-mobile { display: block; }
+      .postmark-svg { width: 52px; height: 52px; }
+      .postage-stamp-inner { width: 42px; height: 50px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wax-seal-btn::after { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Layer 0: Full-viewport ambient fireworks canvas -->
+  <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal distant Bangkok skyline silhouette -->
+  <div class="skyline-silhouette" aria-hidden="true">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 160 V112 H62 V94 H96 V118 H138 V78 H172 V114 H210 V88 H248 V122 H290 V68 H326 V108 H372 V92 H410 V124 H455 V74 H488 V116 H540 V60 H576 V112 H620 V96 H668 V120 H710 V82 H748 V115 H802 V52 H838 V108 H886 V90 H924 V120 H975 V76 H1012 V112 H1065 V88 H1105 V118 H1156 V66 H1194 V110 H1245 V94 H1292 V120 H1342 V84 H1382 V116 H1440 V160 Z" fill="#060914"/>
+    </svg>
+  </div>
+
+  <!-- Top-right floating utility controls -->
+  <div class="utility-bar">
+    <button class="util-btn is-hidden" id="topReplayBtn" type="button" aria-label="เริ่มคำถามใหม่">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+        <path d="M3 3v5h5"/>
+      </svg>
+      <span>เริ่มใหม่</span>
+    </button>
+    <button class="util-btn" id="soundToggleBtn" type="button" aria-label="เปิดหรือปิดเสียงพลุ">
+      <svg id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <line x1="23" y1="9" x2="17" y2="15"/>
+        <line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+      <span id="soundLabel">เสียง: ปิด</span>
+    </button>
+  </div>
+
+  <main class="app-stage">
+    <!-- ==================== SCREEN 1: QUESTION PANEL ==================== -->
+    <section class="screen is-active" id="questionScreen" aria-label="คำถามก่อนเปิดจดหมาย">
+      <div class="question-card" id="questionCard">
+        <div class="question-badge" id="questionBadge">✦ 31 DEC 2026</div>
+        <h1 class="question-title" id="questionTitle"></h1>
+        <p class="question-hint" id="questionHint" aria-live="polite"></p>
+
+        <!-- Dedicated bounded playground keeping #noBtn strictly inside the card -->
+        <div class="choice-arena" id="choiceArena">
+          <button class="btn-choice btn-yes" id="yesBtn" type="button"></button>
+          <span class="no-btn-placeholder" id="noPlaceholder" aria-hidden="true"></span>
+          <button class="btn-choice btn-no" id="noBtn" type="button"></button>
+        </div>
+      </div>
+      <p class="screen-hint">แตะพื้นที่ว่างบนท้องฟ้าเพื่อจุดพลุเล่นได้นะ</p>
+    </section>
+
+    <!-- ==================== SCREEN 2: WAX-SEALED ENVELOPE ==================== -->
+    <section class="screen" id="envelopeScreen" aria-label="ซองจดหมาย">
+      <p class="envelope-label-top" id="envelopeLabelTop"></p>
+
+      <div class="envelope-wrap" id="envelopeWrap">
+        <div class="envelope">
+          <div class="env-back"></div>
+          <div class="env-letter-preview">
+            <div class="env-preview-title" id="envPreviewTitle"></div>
+            <div class="env-preview-date" id="envPreviewDate"></div>
+          </div>
+          <div class="env-side-flaps"></div>
+          <div class="env-bottom-flap"></div>
+          <div class="env-gold-trim"></div>
+          <div class="env-top-flap"></div>
+          <div class="env-front-text">
+            <div class="env-to-text" id="envToText"></div>
+            <div class="env-from-text" id="envFromText"></div>
+          </div>
+          <button class="wax-seal-btn" id="waxSealBtn" type="button" aria-label="เปิดจดหมาย">
+            <span class="wax-symbol" id="waxSymbol">♥</span>
+            <span class="wax-sub">เปิดจดหมาย</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="screen-hint">แตะที่ตราครั่งเพื่อเปิดซองจดหมาย</p>
+    </section>
+
+    <!-- ==================== SCREEN 3: 3D FLIP POSTCARD ==================== -->
+    <section class="screen" id="postcardScreen" aria-label="โปสการ์ดสองด้าน">
+      <div class="postcard-perspective">
+        <div class="postcard" id="postcard" role="button" tabindex="0" aria-label="แตะที่การ์ดเพื่อพลิกดูด้านหลังหรือด้านรูป">
+          <!-- Front Face -->
+          <div class="card-face card-front" id="cardFront">
+            <div class="photo-box" id="photoBox"></div>
+            <div class="front-caption-bar">
+              <span class="front-caption" id="frontCaption"></span>
+              <span class="front-year" id="frontYear"></span>
+            </div>
+          </div>
+
+          <!-- Back Face -->
+          <div class="card-face card-back">
+            <div class="postcard-grid">
+              <div class="col-letter">
+                <div class="letter-date" id="letterDate"></div>
+                <h2 class="letter-greeting" id="letterGreeting"></h2>
+                <div class="letter-scroll">
+                  <div class="letter-lines" id="letterLines"></div>
+                  <div class="letter-signoff-mobile">
+                    <div class="sig-closing" id="mobileClosing"></div>
+                    <div class="sig-sender" id="mobileSender"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-divider"></div>
+
+              <div class="col-postal">
+                <div class="postal-stamps">
+                  <!-- Circular SVG Postmark -->
+                  <svg class="postmark-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    <defs>
+                      <path id="pmArcTop" d="M 18,50 A 32,32 0 1,1 82,50" fill="none" />
+                    </defs>
+                    <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="2" />
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" />
+                    <text font-size="8.6" font-weight="600" fill="currentColor" letter-spacing="1.4" font-family="Cormorant Garamond, serif">
+                      <textPath href="#pmArcTop" startOffset="50%" text-anchor="middle" id="pmCityText">BANGKOK</textPath>
+                    </text>
+                    <line x1="20" y1="54" x2="80" y2="54" stroke="currentColor" stroke-width="1" />
+                    <text x="50" y="67" text-anchor="middle" font-size="7.4" fill="currentColor" font-family="Noto Sans Thai, sans-serif" id="pmDateText">31 DEC 2026</text>
+                  </svg>
+
+                  <!-- Inline SVG Fireworks Postage Stamp -->
+                  <div class="postage-stamp">
+                    <div class="postage-stamp-inner">
+                      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                        <circle cx="16" cy="14" r="2" fill="currentColor"/>
+                        <line x1="16" y1="5" x2="16" y2="9"/>
+                        <line x1="16" y1="19" x2="16" y2="23"/>
+                        <line x1="7" y1="14" x2="11" y2="14"/>
+                        <line x1="21" y1="14" x2="25" y2="14"/>
+                        <line x1="9.6" y1="7.6" x2="12.5" y2="10.5"/>
+                        <line x1="19.5" y1="17.5" x2="22.4" y2="20.4"/>
+                        <line x1="22.4" y1="7.6" x2="19.5" y2="10.5"/>
+                        <line x1="12.5" y1="17.5" x2="9.6" y2="20.4"/>
+                      </svg>
+                      <span class="stamp-code">2027</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="address-block">
+                  <div class="addr-row">ถึง: <strong id="addrTo"></strong></div>
+                  <div class="addr-row">จาก: <strong id="addrFrom"></strong></div>
+                </div>
+
+                <div class="signature-desktop">
+                  <div class="sig-closing" id="desktopClosing"></div>
+                  <div class="sig-sender" id="desktopSender"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="screen-hint">แตะที่การ์ดเพื่อพลิกดูอีกด้าน</p>
+
+      <div class="action-bar">
+        <button class="action-btn is-primary" id="flipBtn" type="button">พลิกดูด้านหลัง</button>
+        <button class="action-btn" id="toEnvelopeBtn" type="button">เก็บใส่ซองอีกครั้ง</button>
+        <button class="action-btn" id="toQuestionBtn" type="button">เริ่มถามใหม่</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =====================================================================
+       CARD_CONFIG — แก้ไขข้อความ รูปภาพ และค่าต่าง ๆ ได้ตรงนี้จุดเดียว
+       ===================================================================== */
+    const CARD_CONFIG = {
+      // ชื่อไฟล์รูปหน้าการ์ด (วางคู่กับ index.html หากไม่มีจะมีภาพ SVG พลุคืนข้ามปีแทนอัตโนมัติ)
+      photoSrc: "photo.jpg",
+      // แสดงกรอบขาวสไตล์โปสการ์ด/โพลารอยด์รอบรูปหน้าการ์ด
+      showWhiteBorder: true,
+      // ข้อความสั้น ๆ ด้านล่างรูปหน้าการ์ด
+      frontCaption: "Happy New Year 2027",
+
+      // คำขึ้นต้นจดหมายด้านหลัง
+      greeting: "ถึง เจ้าหญิง,",
+      // เนื้อหาจดหมาย (เพิ่มหรือลดย่อหน้าได้ตามต้องการ)
+      letterLines: [
+        "ขอบคุณสำหรับทุกช่วงเวลาดี ๆ ที่ผ่านมาในปี 2026 ไม่ว่าจะวันที่เหนื่อยล้าหรือวันที่ยิ้มกว้าง ก็ดีใจมากที่ได้ผ่านปีนี้มาด้วยกัน",
+        "ขอให้ปีใหม่ 2027 เป็นปีที่ใจดีกับเจ้าหญิง มีสุขภาพแข็งแรง ได้พักผ่อนเต็มที่ และเต็มไปด้วยความทรงจำที่ทำให้ยิ้มได้ทุกวัน",
+        "อยากให้เจ้าหญิงอยู่ดูพลุข้ามปีและสร้างเรื่องราวดี ๆ ด้วยกันไปอีกนาน ๆ นะ"
+      ],
+      // คำลงท้ายและชื่อผู้ส่ง
+      closing: "ด้วยรักเสมอ,",
+      sender: "จาก พี่กบ",
+      // วันที่บนจดหมาย
+      dateText: "31 ธันวาคม 2026",
+
+      // ข้อความบนตราประทับไปรษณีย์วงกลม
+      postmarkCity: "BANGKOK",
+      postmarkDate: "31 DEC 2026",
+
+      // ข้อความและสีของซองจดหมาย
+      envelopeLabel: "จดหมายพิเศษถึงคุณ",
+      waxSealText: "♥",
+      waxSealColor: "#8c2d38",
+
+      // ตั้งค่าด่านคำถามก่อนเปิดจดหมาย (ปุ่ม "ไม่รัก" จะวิ่งหนีอยู่แค่ในกรอบ .choice-arena เท่านั้น)
+      question: {
+        title: "ก่อนเปิดจดหมาย... รักผมมั้ย?",
+        subtitle: "ตอบตามความจริงนะ ห้ามโกหก 😉",
+        yesLabel: "รักมาก ♥",
+        noLabel: "ไม่รัก",
+        maxYesScale: 1.22,
+        dodgeMessages: [
+          "แน่ใจเหรอ?",
+          "กดผิดปุ่มหรือเปล่าน้า~",
+          "หนีอยู่แถวนี้แหละ ไม่ยอมให้กดหรอก",
+          "ลองมองปุ่มรักดี ๆ สิ",
+          "ปุ่มนี้ใช้งานไม่ได้แล้วนะ 😄",
+          "กดรักเถอะ เดี๋ยวมีเซอร์ไพรส์"
+        ]
+      },
+
+      // เปิด/ปิดเอฟเฟกต์พลุพื้นหลัง
+      fireworksEnabled: true
+    };
+
+    /* =====================================================================
+       INLINE SVG FALLBACK (ภาพคู่รักบนดาดฟ้าชมพลุเหนือกรุงเทพฯ กรณีไม่มี photo.jpg)
+       ===================================================================== */
+    const FALLBACK_PHOTO_SVG = `
+      <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ภาพประกอบพลุคืนข้ามปีเหนือดาดฟ้ากรุงเทพฯ">
+        <defs>
+          <linearGradient id="fbSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#090e22"/>
+            <stop offset="55%" stop-color="#172348"/>
+            <stop offset="100%" stop-color="#2b3058"/>
+          </linearGradient>
+          <radialGradient id="fbGoldGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff4cf" stop-opacity="0.95"/>
+            <stop offset="45%" stop-color="#e8be6b" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#e8be6b" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="fbRoseGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffe7ee" stop-opacity="0.9"/>
+            <stop offset="48%" stop-color="#e696aa" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="#e696aa" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="600" fill="url(#fbSky)"/>
+        <circle cx="255" cy="185" r="115" fill="url(#fbGoldGlow)"/>
+        <circle cx="545" cy="150" r="98" fill="url(#fbRoseGlow)"/>
+        <!-- Crescent Moon -->
+        <path d="M675 74a26 26 0 1 0 22 38a20 20 0 1 1 -22 -38z" fill="#fff3d2" opacity="0.9"/>
+        <!-- Stars -->
+        <g fill="#fff8e8" opacity="0.8">
+          <circle cx="95" cy="84" r="2"/><circle cx="152" cy="138" r="1.5"/>
+          <circle cx="385" cy="70" r="2"/><circle cx="442" cy="126" r="1.4"/>
+          <circle cx="615" cy="222" r="1.8"/><circle cx="728" cy="190" r="1.6"/>
+          <circle cx="120" cy="255" r="1.5"/><circle cx="475" cy="245" r="1.5"/>
+        </g>
+        <!-- Golden Firework Rays -->
+        <g stroke="#f5d287" stroke-width="2.2" stroke-linecap="round" opacity="0.9">
+          <line x1="255" y1="185" x2="255" y2="95"/><line x1="255" y1="185" x2="318" y2="122"/>
+          <line x1="255" y1="185" x2="345" y2="185"/><line x1="255" y1="185" x2="318" y2="248"/>
+          <line x1="255" y1="185" x2="255" y2="275"/><line x1="255" y1="185" x2="192" y2="248"/>
+          <line x1="255" y1="185" x2="165" y2="185"/><line x1="255" y1="185" x2="192" y2="122"/>
+        </g>
+        <!-- Rose Firework Rays -->
+        <g stroke="#efa7ba" stroke-width="1.9" stroke-linecap="round" opacity="0.86">
+          <line x1="545" y1="150" x2="545" y2="80"/><line x1="545" y1="150" x2="594" y2="101"/>
+          <line x1="545" y1="150" x2="615" y2="150"/><line x1="545" y1="150" x2="594" y2="199"/>
+          <line x1="545" y1="150" x2="545" y2="220"/><line x1="545" y1="150" x2="496" y2="199"/>
+          <line x1="545" y1="150" x2="475" y2="150"/><line x1="545" y1="150" x2="496" y2="101"/>
+        </g>
+        <!-- Bangkok skyline silhouette -->
+        <path d="M0 442 H64 V390 H112 V432 H164 V372 H218 V425 H276 V402 H332 V438 H392 V358 H438 V430 H498 V385 H548 V434 H612 V378 H668 V426 H732 V398 H800 V600 H0 Z" fill="#0d1328"/>
+        <!-- Tiny warm window lights -->
+        <g fill="#f4cf86" opacity="0.52">
+          <rect x="176" y="392" width="6" height="9"/><rect x="194" y="392" width="6" height="9"/>
+          <rect x="406" y="378" width="7" height="10"/><rect x="422" y="394" width="7" height="10"/>
+          <rect x="628" y="398" width="6" height="9"/><rect x="644" y="398" width="6" height="9"/>
+        </g>
+        <!-- Rooftop foreground & silhouette couple -->
+        <rect x="0" y="482" width="800" height="118" fill="#070a17"/>
+        <line x1="0" y1="454" x2="800" y2="454" stroke="#1e243e" stroke-width="3"/>
+        <g fill="#070a17">
+          <circle cx="382" cy="436" r="14"/>
+          <path d="M362 490 C362 458 402 458 402 490 Z"/>
+          <circle cx="418" cy="442" r="13"/>
+          <path d="M400 490 C400 462 436 462 436 490 Z"/>
+        </g>
+        <text x="400" y="546" text-anchor="middle" fill="#ecc981" font-family="Cormorant Garamond, serif" font-size="24" letter-spacing="5" opacity="0.9">MIDNIGHT IN BANGKOK · 2027</text>
+      </svg>
+    `;
+
+    /* =====================================================================
+       WEB AUDIO SYNTH (เสียงพลุนุ่ม ๆ — ปิดเป็นค่าเริ่มต้น)
+       ===================================================================== */
+    let soundOn = false;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playSoftBoom() {
+      if (!soundOn || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(190 + Math.random() * 110, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.18);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } catch (_) {}
+    }
+
+    function playChime() {
+      if (!soundOn || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.045, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.48);
+        });
+      } catch (_) {}
+    }
+
+    /* =====================================================================
+       AMBIENT FIREWORKS CANVAS (60fps + Starfield + Click-to-launch)
+       ===================================================================== */
+    const canvas = document.getElementById("fireworksCanvas");
+    const ctx = canvas.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const FIREWORK_COLORS = ["#f6d58e", "#fff2d1", "#e89aaa", "#f2b872", "#cfd9f2"];
+
+    let vw = 0;
+    let vh = 0;
+    let stars = [];
+    let rockets = [];
+    let particles = [];
+    let lastAutoTime = 0;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      canvas.width = Math.floor(vw * dpr);
+      canvas.height = Math.floor(vh * dpr);
+      canvas.style.width = `${vw}px`;
+      canvas.style.height = `${vh}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      stars = Array.from({ length: Math.min(95, Math.floor((vw * vh) / 13000)) }, () => ({
+        x: Math.random() * vw,
+        y: Math.random() * vh * 0.82,
+        r: Math.random() * 1.3 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.018 + 0.008
+      }));
+    }
+
+    function launchFirework(tx, ty) {
+      if (!CARD_CONFIG.fireworksEnabled || reducedMotion) return;
+      const targetX = tx ?? vw * (0.14 + Math.random() * 0.72);
+      const targetY = ty ?? vh * (0.12 + Math.random() * 0.36);
+      const startX = targetX + (Math.random() - 0.5) * 90;
+      rockets.push({
+        x: startX,
+        y: vh + 10,
+        ty: targetY,
+        vx: (targetX - startX) * 0.024,
+        vy: -(8.6 + Math.random() * 3.2),
+        color: FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)],
+        trail: []
+      });
+    }
+
+    function explode(x, y, color) {
+      const count = 38 + Math.floor(Math.random() * 24);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+        const speed = 1.5 + Math.random() * 4.0;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.014,
+          size: 1.4 + Math.random() * 2.0
+        });
+      }
+      playSoftBoom();
+    }
+
+    window.triggerFireworkSalvo = function (count = 5) {
+      if (!CARD_CONFIG.fireworksEnabled || reducedMotion) return;
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          launchFirework(
+            vw * (0.16 + Math.random() * 0.68),
+            vh * (0.12 + Math.random() * 0.32)
+          );
+        }, i * 180);
+      }
+    };
+
+    function loopFireworks(ts) {
+      ctx.clearRect(0, 0, vw, vh);
+
+      // Twinkling stars
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.22 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(255, 248, 228, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (CARD_CONFIG.fireworksEnabled && !reducedMotion) {
+        if (ts - lastAutoTime > 1700 + Math.random() * 950) {
+          launchFirework();
+          lastAutoTime = ts;
+        }
+
+        // Update rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 7) r.trail.shift();
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy *= 0.985;
+
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          r.trail.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+
+          if (r.y <= r.ty || r.vy > -1.2) {
+            explode(r.x, r.y, r.color);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // Update burst particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.975;
+          p.vy = p.vy * 0.975 + 0.044;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(loopFireworks);
+    }
+
+    // Launch a custom firework when tapping empty sky
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.target === canvas) {
+        launchFirework(e.clientX, e.clientY);
+      }
+    });
+
+    /* =====================================================================
+       APP STATE, CONTENT BINDING & CONSTRAINED RUNAWAY "ไม่รัก" BUTTON
+       ===================================================================== */
+    (function initApp() {
+      const cfg = CARD_CONFIG;
+      document.documentElement.style.setProperty("--wax-color", cfg.waxSealColor || "#8c2d38");
+
+      // Elements
+      const questionScreen = document.getElementById("questionScreen");
+      const envelopeScreen = document.getElementById("envelopeScreen");
+      const postcardScreen = document.getElementById("postcardScreen");
+      const topReplayBtn = document.getElementById("topReplayBtn");
+
+      const questionTitle = document.getElementById("questionTitle");
+      const questionHint = document.getElementById("questionHint");
+      const choiceArena = document.getElementById("choiceArena");
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const noPlaceholder = document.getElementById("noPlaceholder");
+
+      // Bind question config
+      questionTitle.textContent = cfg.question.title;
+      questionHint.textContent = cfg.question.subtitle;
+      yesBtn.textContent = cfg.question.yesLabel;
+      noBtn.textContent = cfg.question.noLabel;
+
+      // Bind envelope config
+      document.getElementById("envelopeLabelTop").textContent = cfg.envelopeLabel;
+      document.getElementById("envPreviewTitle").textContent = cfg.frontCaption;
+      document.getElementById("envPreviewDate").textContent = cfg.dateText;
+      document.getElementById("envToText").textContent = cfg.greeting.replace(/,$/, "");
+      document.getElementById("envFromText").textContent = cfg.sender;
+      document.getElementById("waxSymbol").textContent = cfg.waxSealText || "♥";
+
+      // Bind postcard config
+      const cardFront = document.getElementById("cardFront");
+      if (cfg.showWhiteBorder) cardFront.classList.add("has-border");
+      document.getElementById("frontCaption").textContent = cfg.frontCaption;
+      document.getElementById("frontYear").textContent = "2027";
+
+      const photoBox = document.getElementById("photoBox");
+      const img = document.createElement("img");
+      img.src = cfg.photoSrc;
+      img.alt = cfg.frontCaption;
+      img.onerror = () => {
+        photoBox.innerHTML = FALLBACK_PHOTO_SVG;
+      };
+      photoBox.appendChild(img);
+
+      document.getElementById("letterDate").textContent = cfg.dateText;
+      document.getElementById("letterGreeting").textContent = cfg.greeting;
+      const letterLinesEl = document.getElementById("letterLines");
+      cfg.letterLines.forEach((line) => {
+        const p = document.createElement("p");
+        p.textContent = line;
+        letterLinesEl.appendChild(p);
+      });
+      document.getElementById("addrTo").textContent = cfg.greeting.replace(/^ถึง\s*/, "").replace(/,$/, "");
+      document.getElementById("addrFrom").textContent = cfg.sender.replace(/^จาก\s*/, "");
+      document.getElementById("desktopClosing").textContent = cfg.closing;
+      document.getElementById("desktopSender").textContent = cfg.sender;
+      document.getElementById("mobileClosing").textContent = cfg.closing;
+      document.getElementById("mobileSender").textContent = cfg.sender;
+      document.getElementById("pmCityText").textContent = cfg.postmarkCity;
+      document.getElementById("pmDateText").textContent = cfg.postmarkDate;
+
+      // Sound toggle
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const soundLabel = document.getElementById("soundLabel");
+      const soundIcon = document.getElementById("soundIcon");
+      soundToggleBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        if (soundOn) {
+          initAudio();
+          playChime();
+          soundLabel.textContent = "เสียง: เปิด";
+          soundIcon.innerHTML = `<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>`;
+        } else {
+          soundLabel.textContent = "เสียง: ปิด";
+          soundIcon.innerHTML = `<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`;
+        }
+      });
+
+      // Screen navigation helper
+      function switchScreen(target) {
+        [questionScreen, envelopeScreen, postcardScreen].forEach((s) => {
+          s.classList.remove("is-active", "is-leaving");
+        });
+        target.classList.add("is-active");
+        topReplayBtn.classList.toggle("is-hidden", target === questionScreen);
+      }
+
+      /* -------------------------------------------------------------------
+         CONSTRAINED RUNAWAY "ไม่รัก" BUTTON INSIDE .choice-arena
+         ------------------------------------------------------------------- */
+      const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      const ARENA_PAD = 12;
+      const YES_CLEARANCE = 12;
+      let dodgeCount = 0;
+      let isDodging = false;
+      let lastNoPos = null;
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function rectsOverlap(a, b, pad = 0) {
+        return !(
+          a.right + pad <= b.left ||
+          a.left - pad >= b.right ||
+          a.bottom + pad <= b.top ||
+          a.top - pad >= b.bottom
+        );
+      }
+
+      function getYesRectInArena(arenaRect) {
+        const yr = yesBtn.getBoundingClientRect();
+        return {
+          left: yr.left - arenaRect.left,
+          top: yr.top - arenaRect.top,
+          right: yr.right - arenaRect.left,
+          bottom: yr.bottom - arenaRect.top
+        };
+      }
+
+      function getBounds() {
+        const arenaRect = choiceArena.getBoundingClientRect();
+        const noW = noBtn.offsetWidth;
+        const noH = noBtn.offsetHeight;
+        return {
+          arenaRect,
+          noW,
+          noH,
+          minX: ARENA_PAD,
+          maxX: Math.max(ARENA_PAD, arenaRect.width - noW - ARENA_PAD),
+          minY: ARENA_PAD,
+          maxY: Math.max(ARENA_PAD, arenaRect.height - noH - ARENA_PAD)
+        };
+      }
+
+      function moveNoInsideArena(pointerEvent) {
+        dodgeCount += 1;
+
+        const { arenaRect, noW, noH, minX, maxX, minY, maxY } = getBounds();
+
+        // First dodge: freeze placeholder spacer so #yesBtn never jumps
+        if (!isDodging) {
+          const currentNoRect = noBtn.getBoundingClientRect();
+          noPlaceholder.style.width = `${noW}px`;
+          noPlaceholder.style.height = `${noH}px`;
+          noPlaceholder.classList.add("is-active");
+
+          lastNoPos = {
+            x: currentNoRect.left - arenaRect.left,
+            y: currentNoRect.top - arenaRect.top
+          };
+
+          noBtn.classList.add("is-dodging");
+          noBtn.style.left = `${clamp(lastNoPos.x, minX, maxX)}px`;
+          noBtn.style.top = `${clamp(lastNoPos.y, minY, maxY)}px`;
+          isDodging = true;
+        }
+
+        // Gently scale up #yesBtn (capped at maxYesScale)
+        const maxScale = cfg.question.maxYesScale ?? 1.22;
+        const yesScale = Math.min(maxScale, 1 + dodgeCount * 0.04);
+        yesBtn.style.transform = `scale(${yesScale.toFixed(2)})`;
+
+        // Measure #yesBtn's live bounding box (including current scale)
+        const yesRect = getYesRectInArena(arenaRect);
+
+        // Pointer position relative to .choice-arena
+        let ptrX = lastNoPos.x + noW / 2;
+        let ptrY = lastNoPos.y + noH / 2;
+        if (pointerEvent) {
+          const touch = pointerEvent.touches && pointerEvent.touches[0];
+          const cx = touch ? touch.clientX : pointerEvent.clientX;
+          const cy = touch ? touch.clientY : pointerEvent.clientY;
+          if (typeof cx === "number" && typeof cy === "number") {
+            ptrX = cx - arenaRect.left;
+            ptrY = cy - arenaRect.top;
+          }
+        }
+
+        const spanX = maxX - minX;
+        const spanY = maxY - minY;
+        const maxPossibleDist = Math.hypot(spanX, spanY);
+        const minDistance = Math.min(72, maxPossibleDist * 0.45);
+
+        let chosen = null;
+
+        // 1. Sample up to 60 random candidates strictly inside .choice-arena
+        for (let i = 0; i < 60; i++) {
+          const cx = minX + Math.random() * spanX;
+          const cy = minY + Math.random() * spanY;
+          const cand = { left: cx, top: cy, right: cx + noW, bottom: cy + noH };
+          if (rectsOverlap(cand, yesRect, YES_CLEARANCE)) continue;
+
+          const distPrev = Math.hypot(cx - lastNoPos.x, cy - lastNoPos.y);
+          const distPtr = Math.hypot(cx + noW / 2 - ptrX, cy + noH / 2 - ptrY);
+          if (distPrev >= minDistance && distPtr >= minDistance * 0.85) {
+            chosen = { x: cx, y: cy };
+            break;
+          }
+        }
+
+        // 2. Deterministic grid fallback: farthest valid non-overlapping point
+        if (!chosen) {
+          let bestScore = -1;
+          const steps = 7;
+          for (let ix = 0; ix <= steps; ix++) {
+            for (let iy = 0; iy <= steps; iy++) {
+              const cx = minX + (spanX * ix) / steps;
+              const cy = minY + (spanY * iy) / steps;
+              const cand = { left: cx, top: cy, right: cx + noW, bottom: cy + noH };
+              if (rectsOverlap(cand, yesRect, YES_CLEARANCE)) continue;
+
+              const score = Math.hypot(cx + noW / 2 - ptrX, cy + noH / 2 - ptrY) +
+                            Math.hypot(cx - lastNoPos.x, cy - lastNoPos.y) * 0.5;
+              if (score > bestScore) {
+                bestScore = score;
+                chosen = { x: cx, y: cy };
+              }
+            }
+          }
+        }
+
+        // Final strict clamp strictly inside [minX..maxX, minY..maxY]
+        const finalX = clamp(chosen ? chosen.x : minX, minX, maxX);
+        const finalY = clamp(chosen ? chosen.y : minY, minY, maxY);
+
+        noBtn.style.left = `${finalX}px`;
+        noBtn.style.top = `${finalY}px`;
+        lastNoPos = { x: finalX, y: finalY };
+
+        // Update playful Thai message
+        const msgs = cfg.question.dodgeMessages || [];
+        if (msgs.length > 0) {
+          questionHint.classList.remove("is-success");
+          questionHint.classList.add("is-playful");
+          questionHint.textContent = msgs[(dodgeCount - 1) % msgs.length];
+        }
+      }
+
+      // Desktop fine-pointer hover
+      if (canHover) {
+        noBtn.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "mouse") moveNoInsideArena(e);
+        });
+      }
+
+      // Touch / press / click / keyboard guards
+      noBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        moveNoInsideArena(e);
+      }, { passive: false });
+      noBtn.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse") {
+          e.preventDefault();
+        }
+        moveNoInsideArena(e);
+      });
+      noBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        moveNoInsideArena(e);
+      });
+      noBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          moveNoInsideArena(e);
+        }
+      });
+
+      // Re-clamp #noBtn on resize / orientation change so it never escapes
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (isDodging) {
+          const { minX, maxX, minY, maxY } = getBounds();
+          const curLeft = parseFloat(noBtn.style.left) || minX;
+          const curTop = parseFloat(noBtn.style.top) || minY;
+          const clampedX = clamp(curLeft, minX, maxX);
+          const clampedY = clamp(curTop, minY, maxY);
+          noBtn.style.left = `${clampedX}px`;
+          noBtn.style.top = `${clampedY}px`;
+          lastNoPos = { x: clampedX, y: clampedY };
+        }
+      });
+
+      function resetQuestionPanel() {
+        dodgeCount = 0;
+        isDodging = false;
+        lastNoPos = null;
+        noPlaceholder.classList.remove("is-active");
+        noBtn.classList.remove("is-dodging");
+        noBtn.style.left = "";
+        noBtn.style.top = "";
+        yesBtn.style.transform = "";
+        yesBtn.disabled = false;
+        questionHint.classList.remove("is-playful", "is-success");
+        questionHint.textContent = cfg.question.subtitle;
+      }
+
+      // Clicking "รัก" launches fireworks & transitions to envelope
+      yesBtn.addEventListener("click", () => {
+        yesBtn.disabled = true;
+        questionHint.classList.remove("is-playful");
+        questionHint.classList.add("is-success");
+        questionHint.textContent = "เย้! รู้แล้วน่า เปิดจดหมายให้แล้วนะ ♥";
+        playChime();
+        window.triggerFireworkSalvo(6);
+
+        setTimeout(() => {
+          questionScreen.classList.add("is-leaving");
+          setTimeout(() => {
+            resetQuestionPanel();
+            switchScreen(envelopeScreen);
+          }, 420);
+        }, 680);
+      });
+
+      // Envelope open transition
+      const envelopeWrap = document.getElementById("envelopeWrap");
+      const waxSealBtn = document.getElementById("waxSealBtn");
+      let opening = false;
+
+      waxSealBtn.addEventListener("click", () => {
+        if (opening) return;
+        opening = true;
+        envelopeWrap.classList.add("is-opening");
+        playChime();
+        window.triggerFireworkSalvo(5);
+
+        setTimeout(() => {
+          switchScreen(postcardScreen);
+          opening = false;
+        }, 900);
+      });
+
+      // Postcard flip interaction
+      const postcard = document.getElementById("postcard");
+      const flipBtn = document.getElementById("flipBtn");
+      let isFlipped = false;
+
+      function updateFlipUI() {
+        postcard.classList.toggle("is-flipped", isFlipped);
+        flipBtn.textContent = isFlipped ? "พลิกดูรูป" : "พลิกดูด้านหลัง";
+      }
+      function toggleFlip() {
+        isFlipped = !isFlipped;
+        updateFlipUI();
+      }
+      updateFlipUI();
+
+      postcard.addEventListener("click", () => {
+        const sel = window.getSelection();
+        if (sel && sel.toString().length > 0) return;
+        toggleFlip();
+      });
+      postcard.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleFlip();
+        }
+      });
+      flipBtn.addEventListener("click", toggleFlip);
+
+      document.getElementById("toEnvelopeBtn").addEventListener("click", () => {
+        envelopeWrap.classList.remove("is-opening");
+        isFlipped = false;
+        updateFlipUI();
+        switchScreen(envelopeScreen);
+      });
+
+      function backToQuestion() {
+        envelopeWrap.classList.remove("is-opening");
+        isFlipped = false;
+        updateFlipUI();
+        resetQuestionPanel();
+        switchScreen(questionScreen);
+      }
+
+      document.getElementById("toQuestionBtn").addEventListener("click", backToQuestion);
+      topReplayBtn.addEventListener("click", backToQuestion);
+
+      // Start fireworks canvas
+      window.addEventListener("load", () => {
+        resizeCanvas();
+        requestAnimationFrame(loopFireworks);
+      });
+    })();
+  </script>
+</body>
+</html>
